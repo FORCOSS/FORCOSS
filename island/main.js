@@ -1,6 +1,7 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import terrain from "./terrain.json";
+import map from "./terrain.json";
+const terrain = map.height_m;
 import initial from "../atlas/weeks.json";
 
 const el = (id) => document.getElementById(id);
@@ -139,7 +140,12 @@ function boot() {
   scene.add(ocean);
   const N = terrain.length,
     span = 28;
-  const grid = (i, j) => terrain[j][i] * 0.00135;
+  // Keep the signed parent heights in the dataset. Compress the submerged shelf
+  // so a coastal triangle does not show a kilometre-high edge in the cabin view.
+  const grid = (i, j) => {
+    const metres = terrain[j][i];
+    return metres < 0 ? Math.max(-2, metres * 0.00015) : metres * 0.00104;
+  };
   const coord = (i) => span * (i / (N - 1) - 0.5);
   function h(x, z) {
     const u = (x / span + 0.5) * (N - 1),
@@ -196,10 +202,13 @@ function boot() {
       tints = [];
     function triangle(a, b, c) {
       const high = (a[1] + b[1] + c[1]) / 3;
-      const index = [-0.95, -0.34, 0.08, 0.31, 1.55, 3.05, 4.35, 5.55].filter(
+      const index = [-0.95, -0.34, 0.024, 0.12, 0.81, 2.22, 3.22, 4.65].filter(
         (k) => high > k,
       ).length;
-      const tint = colors[index]
+      // Give both halves of a shoreline quad the same sand band at water level.
+      const coast =
+        Math.min(a[1], b[1], c[1]) < 0 && Math.max(a[1], b[1], c[1]) >= 0;
+      const tint = colors[coast ? 3 : index]
         .clone()
         .multiplyScalar(index === 0 ? 1 : 0.91 + 0.15 * rand());
       for (const p of [a, b, c]) {
@@ -252,17 +261,18 @@ function boot() {
     const lots = [];
     for (let week = 0; week < 53; week++) {
       const x = -10.64 + week * 0.41;
-      let z = 10;
-      while (z > -8 && h(x, z) < 0.06) z -= 0.045;
+      let z = 13;
+      while (z > -13 && h(x, z) < 0.06) z -= 0.022;
+      if (z <= -13) throw new Error("Missing coast for week " + (week + 1));
       lots.push([x, z]);
     }
     let trees = 0;
-    for (let i = 0; i < 3200; i++) {
-      const x = rand() * 25 - 12.5,
-        z = rand() * 18 - 9,
+    for (const [east, south, scale, yaw, leafy] of map.trees) {
+      const x = east / 1000,
+        z = south / 1000,
         y = h(x, z);
       if (
-        y < 0.3 ||
+        y < 0.14 ||
         y > 3.9 ||
         lots.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 0.24)
       )
@@ -272,9 +282,8 @@ function boot() {
         Math.abs(h(x, z + 0.22) - y) > 0.29
       )
         continue;
-      if (rand() > 0.46 + 0.32 * Math.sin(x * 1.6 + z * 0.6)) continue;
-      const size = 0.32 + 1.04 * rand(),
-        angle = rand() * 6.28;
+      const size = scale / 1000,
+        angle = yaw / 1000;
       const tone = rand() < 0.48 ? 9 : 10;
       shape(
         "trunk",
@@ -286,7 +295,7 @@ function boot() {
         0.44 * size,
         0.046 * size,
       );
-      if (y < 1.6 && rand() < 0.32) {
+      if (y < 1.6 && leafy) {
         shape(
           "crown",
           colors[11],
