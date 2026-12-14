@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A year on the shore · FORCOSS</title>
+<style>
+body{background:#0c1323;margin:clamp(16px,5vw,64px) auto;padding:0 16px}a{color:#a6dcd7;font-size:14px}
+*{box-sizing:border-box}
+main{max-width:1080px;margin:auto;font:16px/1.5 var(--font-sans,system-ui,sans-serif);color:var(--foreground,#dce5f2)}
+nav,header{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+header{justify-content:space-between;gap:14px}
+small,.months{font:600 11px/1.4 var(--font-mono,monospace);letter-spacing:.1em}
+small{color:var(--chart-2,#82dfc4)}
+h1{font-size:clamp(23px,4.2vw,34px);line-height:1.13;letter-spacing:-.04em;margin:8px 0 16px}
+img{display:block;width:100%;height:auto;border-radius:var(--radius,10px)}
+.months{display:flex;justify-content:space-between;padding:6px 4.2%;opacity:.72}
+button{color:inherit;background:transparent;border:1px solid var(--border,#34455a);padding:7px 12px;border-radius:25px;font:inherit;font-size:14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--foreground,#c8f6df);color:var(--background,#112234);border-color:transparent}
+button:hover{border-color:currentColor}p{margin:10px 0 0;font-size:15px}
+@media(max-width:540px){.months span:nth-child(even){display:none}.months{padding-right:10%}button{font-size:13px;padding:6px 9px}}
+</style>
+<main>
+<header><small>FORCOSS &nbsp; / &nbsp; 01–12</small><a href="https://github.com/FORCOSS">GitHub ↗</a></header>
+<h1>A year on the shore</h1>
+<img id="view" src="atlas/shore.png" alt="The current GitHub year as a village on the shore of a mountain lake" width="1600" height="504">
+<div class="months" aria-hidden="true"><span>JAN</span><span>FEB</span><span>MAR</span><span>APR</span><span>MAY</span><span>JUN</span><span>JUL</span><span>AUG</span><span>SEP</span><span>OCT</span><span>NOV</span><span>DEC</span></div>
+<nav aria-label="Compare calendars">
+<button aria-pressed="true" data-scene="shore">My year</button>
+<button aria-pressed="false" data-scene="quiet">Empty lake</button>
+<button aria-pressed="false" data-scene="bursts">Short bursts</button>
+<button aria-pressed="false" data-scene="weekly">Once a week</button>
+<button aria-pressed="false" data-scene="busy">Busy year</button>
+</nav>
+<p aria-live="polite" id="caption">My public GitHub calendar. An active day adds a gold star. Each active week lights a cabin and lifts the ridge behind it.</p>
+<p><a href="https://github.com/FORCOSS/FORCOSS/tree/main/atlas">How it works</a> &nbsp; · &nbsp; <a href="river/">Next experiment — Why do my rivers turn at 45°?</a></p>
+</main>
+<script>
+const caption=document.querySelector('#caption'), view=document.querySelector('#view');
+const scenes={
+  shore:['atlas/shore.png',caption.textContent],
+  quiet:['atlas/quiet.png','Simulation · No activity. This is the underlying landscape, seeded with my GitHub handle.'],
+  bursts:['atlas/bursts.png','Simulation · Five spurts of activity. Small villages form in clusters, with stretches of forest between them.'],
+  weekly:['atlas/weekly.png','Simulation · One contribution every seven days. The shore fills with small cabins, each with a single lit window.'],
+  busy:['atlas/busy.png','Simulation · 216 active days. More windows glow on the lake and the mountain ridge rises behind the village.']
+};
+const buttons=document.querySelectorAll('button[data-scene]');
+for(const button of buttons) button.onclick=()=>{
+  for(const other of buttons) other.setAttribute('aria-pressed',String(other===button));
+  const [src,description]=scenes[button.dataset.scene];
+  view.src=src;
+  view.alt=description;
+  caption.textContent=description;
+};
+</script>
+</html>
