@@ -13,9 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 atlas/shore.py
+      - name: Render a new cover when the calendar changes
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] || ! git diff --quiet -- atlas/weeks.json; then
+            npm ci --ignore-scripts
+            npm run build
+            node island/snapshot.mjs
+          fi
       - name: Save a changed landscape
         run: |
-          git add -- atlas/shore.png
+          git add -- atlas/shore.png atlas/weeks.json island/cover.png
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

@@ -1,5 +1,6 @@
 """Paint a year on the shore. Python 3, no dependencies."""
 
+import json
 import random
 import zlib
 from datetime import UTC, datetime
@@ -236,3 +237,7 @@ if __name__ == "__main__":
         "days",
     )
     Path(__file__).with_name("shore.png").write_bytes(paint(counts))
+
+    weeks = [sum(counts[i:i+7]) for i in range(0,len(counts),7)]
+    data = {"year": today.year, "weeks": weeks}
+    Path(__file__).with_name("weeks.json").write_text(json.dumps(data)+"\n")
