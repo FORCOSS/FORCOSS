@@ -15,7 +15,7 @@ For a game, I’d keep the grid for tracking which cells contain water and use a
 
 The turquoise line is a sum of three waves. At each grid column, I round the height to the nearest row and connect the samples with neighbouring steps. I count heading changes at nodes strictly inside the horizontal frame. The contour lines are decorative. This is a geometry experiment, not a drainage model.
 
-Open [index.html](index.html) locally to vary the cell size and toggle the two paths. The file is self-contained.
+[Open the interactive sketch](https://forcoss.github.io/FORCOSS/river/) to vary the cell size and toggle the two paths. The file is self-contained.
 
 </details>
 
