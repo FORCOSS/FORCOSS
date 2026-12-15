@@ -1,7 +1,7 @@
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import map from "./terrain.json";
-const terrain = map.height_m;
+import { landscape } from "./land.js";
 import initial from "../atlas/weeks.json";
 
 const el = (id) => document.getElementById(id);
@@ -38,9 +38,9 @@ function boot() {
   controls.minPolarAngle = 0.13;
   controls.maxPolarAngle = 1.44;
   function reset() {
-    camera.position.set(5, 24, 39);
+    camera.position.set(5, 27, 39);
     camera.zoom = 1;
-    controls.target.set(0, 1.6, 0);
+    controls.target.set(0, 0.42, 0);
     camera.updateProjectionMatrix();
     controls.update();
   }
@@ -60,7 +60,7 @@ function boot() {
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.normalBias = 0.022;
   sun.shadow.bias = -0.00015;
-  scene.add(sun, new T.HemisphereLight(0xfffaff, 0x829abb, 1.7));
+  scene.add(sun, new T.HemisphereLight(0xfffaff, 0x829abb, 1.44));
   const palettes = [
     [
       "16516b",
@@ -136,31 +136,11 @@ function boot() {
   });
   const ocean = new T.Mesh(new T.PlaneGeometry(200, 200), sea);
   ocean.rotation.x = -Math.PI / 2;
-  ocean.position.y = -0.065;
+  ocean.position.y = -0.001;
   scene.add(ocean);
-  const N = terrain.length,
-    span = 28;
-  // Keep the signed parent heights in the dataset. Compress the submerged shelf
-  // so a coastal triangle does not show a kilometre-high edge in the cabin view.
-  const grid = (i, j) => {
-    const metres = terrain[j][i];
-    return metres < 0 ? Math.max(-2, metres * 0.00015) : metres * 0.00104;
-  };
-  const coord = (i) => span * (i / (N - 1) - 0.5);
-  function h(x, z) {
-    const u = (x / span + 0.5) * (N - 1),
-      v = (z / span + 0.5) * (N - 1),
-      i = Math.floor(u),
-      j = Math.floor(v);
-    if (i < 0 || j < 0 || i >= N - 1 || j >= N - 1) return -2;
-    const a = u - i,
-      b = v - j;
-    return a + b <= 1
-      ? grid(i, j) * (1 - a - b) + grid(i + 1, j) * a + grid(i, j + 1) * b
-      : grid(i + 1, j + 1) * (a + b - 1) +
-          grid(i, j + 1) * (1 - a) +
-          grid(i + 1, j) * (1 - b);
-  }
+  const surface = landscape(map);
+  const h = surface.h;
+  let grounded = [];
   const geometries = {
     trunk: new T.CylinderGeometry(0.7, 1, 1, 6),
     cone: new T.ConeGeometry(1, 1, 7),
@@ -172,19 +152,13 @@ function boot() {
     flatShading: true,
     roughness: 0.92,
   });
-  const groundMat = new T.MeshStandardMaterial({
-    vertexColors: true,
-    flatShading: true,
-    roughness: 1,
-  });
-  let surface;
   function rebuild() {
     if (group) {
       scene.remove(group);
       group.children.forEach((m) => {
         if (m.isInstancedMesh) m.dispose();
       });
-      surface.dispose();
+      grounded = [];
     }
     group = new T.Group();
     scene.add(group);
@@ -198,55 +172,7 @@ function boot() {
     sea.uniforms.shoal.value.set(["#178c96", "#886278", "#498fb4"][style]);
     scene.background = colors[0];
     scene.fog = new T.Fog(colors[0], 58, 79);
-    const pts = [],
-      tints = [];
-    function triangle(a, b, c) {
-      const high = (a[1] + b[1] + c[1]) / 3;
-      const index = [-0.95, -0.34, 0.024, 0.12, 0.81, 2.22, 3.22, 4.65].filter(
-        (k) => high > k,
-      ).length;
-      // Give both halves of a shoreline quad the same sand band at water level.
-      const coast =
-        Math.min(a[1], b[1], c[1]) < 0 && Math.max(a[1], b[1], c[1]) >= 0;
-      const tint = colors[coast ? 3 : index]
-        .clone()
-        .multiplyScalar(index === 0 ? 1 : 0.91 + 0.15 * rand());
-      for (const p of [a, b, c]) {
-        pts.push(p[0], p[1], p[2]);
-        tints.push(tint.r, tint.g, tint.b);
-      }
-    }
-    const point = (i, j) => [coord(i), grid(i, j), coord(j)];
-    for (let j = 0; j < N - 1; j++)
-      for (let i = 0; i < N - 1; i++) {
-        const a = point(i, j),
-          b = point(i + 1, j),
-          c = point(i, j + 1),
-          d = point(i + 1, j + 1);
-        triangle(a, c, b);
-        triangle(b, c, d);
-      }
-    // Continue the ocean outside the height field so the grid edge stays hidden.
-    for (const [x0, z0, x1, z1] of [
-      [-90, -90, 90, -14],
-      [-90, 14, 90, 90],
-      [-90, -14, -14, 14],
-      [14, -14, 90, 14],
-    ]) {
-      const a = [x0, -2, z0],
-        b = [x1, -2, z0],
-        c = [x0, -2, z1],
-        d = [x1, -2, z1];
-      triangle(a, c, b);
-      triangle(b, c, d);
-    }
-    surface = new T.BufferGeometry();
-    surface.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
-    surface.setAttribute("color", new T.Float32BufferAttribute(tints, 3));
-    surface.computeVertexNormals();
-    const land = new T.Mesh(surface, groundMat);
-    land.castShadow = land.receiveShadow = true;
-    group.add(land);
+    surface.attach(group, colors);
     const batches = {};
     function shape(type, color, x, y, z, w, t, d, ry = 0, rz = 0) {
       const node = new T.Object3D();
@@ -262,7 +188,7 @@ function boot() {
     for (let week = 0; week < 53; week++) {
       const x = -10.64 + week * 0.41;
       let z = 13;
-      while (z > -13 && h(x, z) < 0.06) z -= 0.022;
+      while (z > -13 && h(x, z) < 0.012) z -= 0.022;
       if (z <= -13) throw new Error("Missing coast for week " + (week + 1));
       lots.push([x, z]);
     }
@@ -272,17 +198,17 @@ function boot() {
         z = south / 1000,
         y = h(x, z);
       if (
-        y < 0.14 ||
-        y > 3.9 ||
+        y < 0.03 ||
+        y > 0.8 ||
         lots.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 0.24)
       )
         continue;
       if (
-        Math.abs(h(x + 0.22, z) - y) > 0.29 ||
-        Math.abs(h(x, z + 0.22) - y) > 0.29
+        Math.abs(h(x + 0.22, z) - y) > 0.075 ||
+        Math.abs(h(x, z + 0.22) - y) > 0.075
       )
         continue;
-      const size = scale / 1000,
+      const size = scale / 1950,
         angle = yaw / 1000;
       const tone = rand() < 0.48 ? 9 : 10;
       shape(
@@ -295,7 +221,7 @@ function boot() {
         0.44 * size,
         0.046 * size,
       );
-      if (y < 1.6 && leafy) {
+      if (y < 0.32 && leafy) {
         shape(
           "crown",
           colors[11],
@@ -331,12 +257,12 @@ function boot() {
         z = rand() * 20 - 10,
         y = h(x, z);
       if (
-        y < -0.13 ||
-        y > 0.31 ||
+        y < -0.035 ||
+        y > 0.065 ||
         lots.some(([a, b]) => (x - a) ** 2 + (z - b) ** 2 < 0.16)
       )
         continue;
-      const s = 0.03 + rand() * 0.16;
+      const s = 0.019 + rand() * 0.07;
       shape(
         "stone",
         colors[7],
@@ -478,7 +404,7 @@ function boot() {
     for (let i = 0; i < 520; i++) {
       const x = rand() * 48 - 24,
         z = rand() * 42 - 21;
-      if (h(x, z) < -0.35 && Math.hypot(x, z) < 15)
+      if (h(x, z) < -0.11 && Math.hypot(x, z) < 15)
         shape(
           "cube",
           colors[1],
@@ -500,6 +426,20 @@ function boot() {
         mesh.setMatrixAt(i, matrix);
         mesh.setColorAt(i, new T.Color(color));
       });
+      if (type !== "cube") {
+        const offsets = items.map(
+          ([m]) => m.elements[13] - h(m.elements[12], m.elements[14]),
+        );
+        grounded.push((level) => {
+          const v = mesh.instanceMatrix.array;
+          for (let k = 0; k < offsets.length; k++)
+            v[16 * k + 13] =
+              offsets[k] + h(v[16 * k + 12], v[16 * k + 14], level);
+          mesh.instanceMatrix.needsUpdate = true;
+          mesh.computeBoundingSphere();
+        });
+        grounded.at(-1)(surface.level);
+      }
       mesh.castShadow = mesh.receiveShadow = true;
       group.add(mesh);
     }
@@ -554,9 +494,9 @@ function boot() {
     selected = i;
     const to =
       i < 0
-        ? new T.Vector3(0, 1.6, 0)
+        ? new T.Vector3(0, 0.42, 0)
         : new T.Vector3(places[i][0], 0.46, places[i][1]);
-    const dest = new T.Vector3(i < 0 ? 5 : 13, i < 0 ? 24 : 19, 39);
+    const dest = new T.Vector3(i < 0 ? 5 : 13, i < 0 ? 27 : 19, 39);
     el("lead").textContent =
       i < 0 ? lead : "Week " + (i + 1) + " · " + info(i) + ".";
     el("visit").querySelector("span").textContent =
@@ -585,6 +525,11 @@ function boot() {
     travel(selected < 0 ? currentWeeks.findLastIndex((n) => n > 0) : -1);
   controls.addEventListener("start", () => ++trip);
   function draw() {
+    if (surface.select(camera.zoom)) {
+      for (const pin of grounded) pin(surface.level);
+      renderer.shadowMap.needsUpdate = true;
+    }
+    canvas.dataset.lod = String(surface.level);
     renderer.render(scene, camera);
     el("needle").style.transform =
       "rotate(" + controls.getAzimuthalAngle() + "rad)";
@@ -659,6 +604,10 @@ function boot() {
     draw();
   };
   controls.addEventListener("change", draw);
+  surface
+    .unpack()
+    .then(draw)
+    .catch((error) => console.warn("Detail unavailable", error));
   new ResizeObserver(size).observe(stage);
   size();
   rebuild();

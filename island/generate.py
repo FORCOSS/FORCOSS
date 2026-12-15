@@ -1,11 +1,15 @@
-"""Rebuild the public map and stylized tree sites from Worldgen Core 0.2.0."""
+"""Rebuild the public map and stylized tree sites from Worldgen Core 0.3.0."""
 
+import base64
+import gzip
 import json
 from pathlib import Path
 
 import numpy as np
 from worldgen_core.cover_seed import coherent, lattice, uniform
 from worldgen_core.world import generate
+from worldgen_core.lod import overview, height_scale
+from worldgen_core.grid import PARENT_CELL_M
 
 
 def landscape():
@@ -41,7 +45,15 @@ def landscape():
         ],
         axis=1,
     )
+    high = overview(world, 2)
+    # Quarter-metre samples keep the highest grid compact enough to load offline.
+    if abs(high).max() >= 8192:
+        raise ValueError("Height exceeds signed 16-bit range")
+    packed = np.rint(high * 4).astype("<i2").tobytes()
     return {
+        "cell_m": PARENT_CELL_M,
+        "vertical_scale": height_scale(side + 1, 28, 9),
+        "detail": base64.b64encode(gzip.compress(packed, mtime=0)).decode(),
         "height_m": np.round(world.height_m.astype(float), 2).tolist(),
         "trees": trees[keep].astype(int).tolist(),
     }
