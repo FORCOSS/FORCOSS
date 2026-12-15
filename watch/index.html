@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30 seconds in the lab · FORCOSS</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b121e;color:#eef3ed;margin:0;font:15px/1.5 system-ui,sans-serif}
+main{width:min(94%,1320px);margin:0 auto 30px}
+header,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{margin:2.5% 0 3%}
+small,time,header,footer{font:500 12px/1.4 ui-monospace,monospace;letter-spacing:.07em;color:#93acbf}
+header strong{color:#f5d399;letter-spacing:.14em}
+a{color:inherit;text-underline-offset:4px}a:hover{color:#f5d399}
+.grid{display:grid;grid-template-columns: minmax(0,1fr) minmax(245px,24%);gap:3.5%;align-items:center}
+h1{font:normal clamp(38px,4.7vw,78px)/1.04 Georgia,serif;letter-spacing:-.05em;margin:0 0 23px}
+video{display:block;width:100%;aspect-ratio:1.6;border-radius:10px;background:black}
+aside{min-width:0}button{cursor:pointer;display:flex;align-items:center;gap:16px;background:none;border:0;border-top:1px solid #253344;color:#aab8ca;width:100%;font:550 16px system-ui;padding:16px 3px;text-align:left}
+button[aria-current=true],button[aria-current=true] time,button:hover{color:#ffdc95}
+button[aria-current=true]:after{content:"●";margin-left:auto;font-size:10px}
+.line{margin:20px 0 0}.line a{color:#a7e6d9}p{margin:5px 0;color:#aab8ca}footer{margin-top:24px;padding-top:16px;border-top:1px solid #253344}
+@media(max-width:850px){.grid{display:flex;flex-direction:column;align-items:stretch}aside{order:-1}aside h1{font-size:38px;margin:15px 0 20px}nav{display:grid;grid-template-columns:1fr 1fr;gap:0 15px;margin-bottom:15px}button{padding:10px 0;font-size:14px;gap:7px}button[aria-current=true]:after{display:none}header{margin-top:20px}time{font-size:10px}}
+</style>
+<main>
+<header><strong>FORCOSS &nbsp;/&nbsp; LAB</strong><a href="https://github.com/FORCOSS">GitHub profile ↗</a></header>
+<div class="grid">
+<section>
+<video id="film" aria-label="Silent project reel with six five-second chapters" controls playsinline preload="metadata" poster="tidal.webp" src="reel.mp4"></video>
+<div class="line"><strong id="name">Tidal</strong><a id="open" href="https://forcoss.github.io/tidal/">Open project ↗</a></div>
+<p id="caption">Slide two windows together to pull their particles into a ring.</p>
+</section>
+<aside><h1>30 seconds<br>in the lab.</h1><nav aria-label="Jump to a chapter"></nav></aside>
+</div>
+<footer><span>06 PROJECTS &nbsp; / &nbsp; SILENT FILM</span><a href="reel.mp4" download>Download MP4 ↓</a></footer>
+</main>
+<script>
+const chapters=[
+ ['Tidal','tidal','Slide two windows together to pull their particles into a ring.'],
+ ['Strokeform','strokeform','Draw a single stroke and watch the recognizer rank its closest matches.'],
+ ['Flock','flock','Follow five bird strategies competing for the same food.'],
+ ['FrameNote','framenote','A Signal clip followed by an example annotated frame in the Unity Editor.'],
+ ['Worldgen Core','worldgen-core','Compare elevation, rainfall and biomes on the same island.'],
+ ['Shoreline','FORCOSS','Fly to a cabin during a simulated busy year, then switch to the winter palette.']
+];
+const film=document.getElementById('film'),nav=document.querySelector('nav');
+function activate(i){
+ const [title,path,note]=chapters[i];
+ document.getElementById('name').textContent=title;
+ document.getElementById('caption').textContent=note;
+ document.getElementById('open').href='https://forcoss.github.io/'+path+'/';
+ [...nav.children].forEach((el,k)=>el.setAttribute('aria-current',String(i===k)));
+}
+chapters.forEach(([title],i)=>{
+ const b=document.createElement('button'),time=document.createElement('time');
+ time.textContent='00:'+String(i*5).padStart(2,'0');b.append(time,title);
+ b.onclick=()=>{film.currentTime=i*5+.16;activate(i);film.play().catch(()=>{})};
+ nav.append(b)
+});
+film.ontimeupdate=()=>activate(Math.min(5,Math.floor(film.currentTime/5)));
+activate(0);
+</script>
+</html>
