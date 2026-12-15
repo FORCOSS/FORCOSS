@@ -2,7 +2,7 @@
 
 ![The two lines nearly overlap, but the gold line still has sharp corners.](fine.svg)
 
-[36 units](../README.md) &nbsp; · &nbsp; [18 units](medium.md) &nbsp; · &nbsp; **9 units**
+[36 units](README.md) &nbsp; · &nbsp; [18 units](medium.md) &nbsp; · &nbsp; **9 units**
 
 Now there are **67 turns of 45°**. Zoom out and the two lines almost agree. Zoom in and the path is still a staircase.
 
@@ -19,4 +19,4 @@ The turquoise line is a sum of three waves. At each grid column, I round the hei
 
 </details>
 
-[← Back to the first bend](../README.md)
+[← Back to the first bend](README.md)

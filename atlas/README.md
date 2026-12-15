@@ -14,4 +14,4 @@ The lake starts fresh each January. The [drawing code](shore.py) uses a seeded l
 
 Run `python3 atlas/shore.py` from the repository root with Python 3.11 or newer. No packages or API keys required.
 
-[Back to the field notes](../README.md)
+[Back to the profile](../README.md)
