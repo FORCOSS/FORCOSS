@@ -28,7 +28,7 @@ function boot() {
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(),
-    camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 260);
+    camera = new T.OrthographicCamera(-1, 1, 1, -1, -320, 420);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = true;
   controls.screenSpacePanning = false;
@@ -178,8 +178,15 @@ function boot() {
       depthMap: { value: depthMap },
     },
     vertexShader: `varying vec3 pos;
-    void main(){pos=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);}`,
+    varying float vDepth;
+    void main(){
+      pos=(modelMatrix*vec4(position,1.)).xyz;
+      vec4 mvPos=viewMatrix*vec4(pos,1.);
+      vDepth=-mvPos.z;
+      gl_Position=projectionMatrix*mvPos;
+    }`,
     fragmentShader: `varying vec3 pos;
+    varying float vDepth;
     uniform vec3 deep,shoal,foam,horizon;
     uniform float time;
     uniform sampler2D depthMap;
@@ -218,18 +225,20 @@ function boot() {
       float surfEdge=smoothstep(0.28,0.74,coastProx+tide);
       float foamAmt=clamp(surfEdge*0.52+outerRibbon*0.24,0.0,0.68)*inIsland;
       c=mix(c,foam,foamAmt);
+      float waveAtten=1.0-smoothstep(18.0,65.0,length(p));
       float sheen1=0.5+0.5*sin(wp.x*0.42+wp.y*0.27+time*0.95);
       float sheen2=0.5+0.5*sin(-wp.x*0.31+wp.y*0.47-time*0.78);
-      float distAtten=1.0-smoothstep(14.0,38.0,length(p));
-      float oceanSheen=(sheen1*sheen2)*0.075*distAtten;
-      float broadSwell=max(0.0,swell)*0.045*(1.0-smoothstep(18.0,46.0,length(p)));
+      float oceanSheen=(sheen1*sheen2)*0.075*waveAtten;
+      float broadSwell=max(0.0,swell)*0.045*waveAtten;
       c+=mix(shoal,foam,0.35)*(oceanSheen+broadSwell);
-      c=mix(c,horizon,smoothstep(26.0,72.0,length(p)));
+      float farFog=smoothstep(52.0,118.0,vDepth);
+      float edgeFog=smoothstep(90.0,260.0,length(p));
+      c=mix(c,horizon,max(farFog,edgeFog));
       gl_FragColor=vec4(c,1.0);
       #include <colorspace_fragment>
     }`,
   });
-  const ocean = new T.Mesh(new T.PlaneGeometry(360, 360), sea);
+  const ocean = new T.Mesh(new T.PlaneGeometry(1600, 1600), sea);
   ocean.rotation.x = -Math.PI / 2;
   ocean.position.y = -0.005;
   scene.add(ocean);
