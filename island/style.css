@@ -9,6 +9,9 @@
 * {
   box-sizing: border-box;
 }
+[hidden] {
+  display: none !important;
+}
 :root {
   --ink: #fffae7;
   --gold: #ffda87;
@@ -31,11 +34,26 @@ main {
 }
 #stage,
 canvas,
+#veil,
 main:after {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+#veil {
+  background: #16516b;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+main.loading #veil {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  #veil {
+    transition: none;
+  }
 }
 main:after {
   content: "";
@@ -91,9 +109,77 @@ header,
 }
 header {
   top: 4.5%;
+  z-index: 3;
 }
 nav {
-  gap: 2.6vw;
+  gap: clamp(14px, 1.9vw, 26px);
+  white-space: nowrap;
+}
+.lab-wrap {
+  position: relative;
+}
+#labBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#labBtn span {
+  font-size: 10px;
+  transition: transform 0.2s;
+}
+#labBtn[aria-expanded="true"] span {
+  transform: rotate(180deg);
+}
+#labMenu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  min-width: 236px;
+  padding: 6px;
+  border-radius: 10px;
+  background: rgba(5, 29, 43, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid #fffae724;
+  box-shadow: 0 18px 40px #02111ca8;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+#labMenu .sm-only {
+  display: none;
+}
+.lab-label {
+  font:
+    500 10px/1.4 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  opacity: 0.85;
+  padding: 6px 10px 4px;
+}
+#labMenu a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+#labMenu a small {
+  font-size: 11px;
+  opacity: 0.65;
+}
+#labMenu a:hover {
+  background: #fffae714;
+  color: var(--gold);
+}
+.lab-sep {
+  height: 1px;
+  background: #fffae71a;
+  margin: 5px 8px;
 }
 a,
 button {
@@ -165,6 +251,12 @@ p {
   color: #e3f2eb;
   text-wrap: pretty;
 }
+.visit-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
 #visit {
   font-size: 15px;
   gap: 18px;
@@ -178,6 +270,47 @@ p {
 }
 #visit:hover svg {
   transform: translateX(6px);
+}
+#cabinNav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+#cabinNav button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid #ffda8755;
+  background: #04202d80;
+  color: var(--gold);
+  font-size: 14px;
+  line-height: 1;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+#cabinNav button:hover {
+  border-color: var(--gold);
+  background: #ffda8722;
+}
+#cabinTip {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  padding: 6px 11px;
+  border-radius: 6px;
+  background: rgba(4, 30, 42, 0.92);
+  border: 1px solid #ffda8744;
+  color: var(--ink);
+  font:
+    550 12px/1.35 Manrope,
+    sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px #02121b88;
+  transform: translate(-50%, calc(-100% - 14px));
 }
 aside {
   right: 2.8vw;
@@ -357,11 +490,17 @@ footer {
     top: 2%;
   }
   nav {
-    gap: 15px;
+    gap: 14px;
     font-size: 12px;
   }
-  nav a:first-child {
+  .hide-sm {
     display: none;
+  }
+  #labMenu .sm-only {
+    display: flex;
+  }
+  #labMenu .lab-sep.sm-only {
+    display: block;
   }
   .copy {
     top: 11%;
@@ -383,6 +522,11 @@ footer {
     font-size: 13px;
     padding: 0 0 3px;
     gap: 8px;
+  }
+  #cabinNav button {
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
   }
   aside {
     top: 11%;

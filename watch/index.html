@@ -18,15 +18,15 @@ video{display:block;width:100%;aspect-ratio:1.6;border-radius:10px;background:bl
 aside{min-width:0}button{cursor:pointer;display:flex;align-items:center;gap:16px;background:none;border:0;border-top:1px solid #253344;color:#aab8ca;width:100%;font:550 16px system-ui;padding:16px 3px;text-align:left}
 button[aria-current=true],button[aria-current=true] time,button:hover{color:#ffdc95}
 button[aria-current=true]:after{content:"●";margin-left:auto;font-size:10px}
-.line{margin:20px 0 0}.line a{color:#a7e6d9}p{margin:5px 0;color:#aab8ca}footer{margin-top:24px;padding-top:16px;border-top:1px solid #253344}
+.line{margin:20px 0 0}.line a{color:#a7e6d9}.links,.actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}p{margin:5px 0;color:#aab8ca}footer{margin-top:24px;padding-top:16px;border-top:1px solid #253344}
 @media(max-width:850px){.grid{display:flex;flex-direction:column;align-items:stretch}aside{order:-1}aside h1{font-size:38px;margin:15px 0 20px}nav{display:grid;grid-template-columns:1fr 1fr;gap:0 15px;margin-bottom:15px}button{padding:10px 0;font-size:14px;gap:7px}button[aria-current=true]:after{display:none}header{margin-top:20px}time{font-size:10px}}
 </style>
 <main>
-<header><strong>FORCOSS &nbsp;/&nbsp; LAB</strong><a href="https://github.com/FORCOSS">GitHub profile ↗</a></header>
+<header><strong>FORCOSS &nbsp;/&nbsp; LAB</strong><div class="links"><a href="../">Shoreline 3D</a><a href="https://github.com/FORCOSS">GitHub profile ↗</a></div></header>
 <div class="grid">
 <section>
 <video id="film" aria-label="Silent project reel with six five-second chapters" controls playsinline preload="metadata" poster="tidal.webp" src="reel.mp4"></video>
-<div class="line"><strong id="name">Tidal</strong><a id="open" href="https://forcoss.github.io/tidal/">Open project ↗</a></div>
+<div class="line"><strong id="name">Tidal</strong><div class="actions"><a id="open" href="https://forcoss.github.io/tidal/">Open project ↗</a><a id="code" href="https://github.com/FORCOSS/tidal">Code ↗</a></div></div>
 <p id="caption">Slide two windows together to pull their particles into a ring.</p>
 </section>
 <aside><h1>30 seconds<br>in the lab.</h1><nav aria-label="Jump to a chapter"></nav></aside>
@@ -48,6 +48,7 @@ function activate(i){
  document.getElementById('name').textContent=title;
  document.getElementById('caption').textContent=note;
  document.getElementById('open').href='https://forcoss.github.io/'+path+'/';
+ document.getElementById('code').href='https://github.com/FORCOSS/'+path;
  [...nav.children].forEach((el,k)=>el.setAttribute('aria-current',String(i===k)));
 }
 chapters.forEach(([title],i)=>{

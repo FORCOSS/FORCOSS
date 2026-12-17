@@ -70,7 +70,7 @@ export function landscape(map) {
         if (
           i === n - 1 ||
           j === n - 1 ||
-          Math.max(m[k], m[k + 1], m[k + n], m[k + n + 1]) < 0
+          Math.max(m[k], m[k + 1], m[k + n], m[k + n + 1]) < -40
         )
           continue;
         indices[at++] = k;

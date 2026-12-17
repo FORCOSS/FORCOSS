@@ -6,7 +6,7 @@ I make games, simulations and tools. I wanted to see what a year of coding would
 
 The terrain comes from [Worldgen Core](https://github.com/FORCOSS/worldgen-core). You can [compare six views of the island](https://forcoss.github.io/worldgen-core/) or [see how the calendar works](island/README.md).
 
-**[▶ Watch all six projects in 30 seconds](https://forcoss.github.io/FORCOSS/watch/)** &nbsp; · &nbsp; [Explore the island ↗](https://forcoss.github.io/FORCOSS/)
+**[▶ Watch all six projects in 30 seconds](https://forcoss.github.io/FORCOSS/watch/)** &nbsp; · &nbsp; [Explore the island ↗](https://forcoss.github.io/FORCOSS/) &nbsp; · &nbsp; [River study](https://forcoss.github.io/FORCOSS/river/)
 
 ### More from the lab
 

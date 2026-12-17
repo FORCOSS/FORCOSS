@@ -4,12 +4,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Shoreline — FORCOSS</title>
   <link rel="stylesheet" href="island/style.css" />
-  <main>
+  <main class="loading">
     <div id="stage">
       <canvas
         tabindex="0"
         aria-label="Island. Drag to orbit, scroll to zoom, or use the arrow keys."
       ></canvas>
+      <div id="veil" aria-hidden="true"></div>
     </div>
     <header>
       <a class="brand" href="https://github.com/FORCOSS"
@@ -28,10 +29,53 @@
           <path d="M11 12l5-8 6 9-6-3z" fill="currentColor" /></svg
         >FORCOSS</a
       >
-      <nav>
-        <a href="lake/">Pixel view</a>
-        <a href="https://github.com/FORCOSS/FORCOSS/tree/main/island">How it works</a>
+      <nav aria-label="Site navigation">
+        <a href="watch/">Reel</a>
+        <a class="hide-sm" href="lake/">Pixel view</a>
+        <a class="hide-sm" href="river/">River study</a>
+        <a
+          class="hide-sm"
+          href="https://github.com/FORCOSS/FORCOSS/tree/main/island"
+          >How it works</a
+        >
         <a href="https://github.com/FORCOSS/worldgen-core">Generator ↗</a>
+        <div class="lab-wrap">
+          <button
+            id="labBtn"
+            type="button"
+            aria-expanded="false"
+            aria-controls="labMenu"
+          >
+            Lab <span aria-hidden="true">▾</span>
+          </button>
+          <div id="labMenu" hidden>
+            <div class="lab-label">More from the lab</div>
+            <a href="https://forcoss.github.io/tidal/"
+              ><span>Tidal</span><small>Particle ring ↗</small></a
+            >
+            <a href="https://forcoss.github.io/strokeform/"
+              ><span>Strokeform</span><small>Gesture recognizer ↗</small></a
+            >
+            <a href="https://forcoss.github.io/flock/"
+              ><span>Flock</span><small>Bird strategies ↗</small></a
+            >
+            <a href="https://forcoss.github.io/framenote/"
+              ><span>FrameNote</span><small>Unity playtest notes ↗</small></a
+            >
+            <div class="lab-sep sm-only"></div>
+            <a class="sm-only" href="lake/"
+              ><span>Pixel view</span><small>2D lake ↗</small></a
+            >
+            <a class="sm-only" href="river/"
+              ><span>River study</span><small>Field notes ↗</small></a
+            >
+            <a
+              class="sm-only"
+              href="https://github.com/FORCOSS/FORCOSS/tree/main/island"
+              ><span>How it works</span><small>Docs ↗</small></a
+            >
+          </div>
+        </div>
       </nav>
     </header>
     <section class="copy">
@@ -40,20 +84,41 @@
       </div>
       <h1>Shoreline</h1>
       <p id="lead">One cabin for every week I contributed on GitHub.</p>
-      <button id="visit">
-        <span>Visit a cabin</span>
-        <svg
-          width="29"
-          height="15"
-          viewBox="0 0 29 15"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-        >
-          <path d="M0 7.5h27M20 1l7 6.5-7 6" />
-        </svg>
-      </button>
+      <div class="visit-row">
+        <button id="visit">
+          <span>Visit a cabin</span>
+          <svg
+            width="29"
+            height="15"
+            viewBox="0 0 29 15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="M0 7.5h27M20 1l7 6.5-7 6" />
+          </svg>
+        </button>
+        <div id="cabinNav" hidden>
+          <button
+            id="prevCabin"
+            type="button"
+            aria-label="Previous cabin"
+            title="Previous cabin"
+          >
+            ←
+          </button>
+          <button
+            id="nextCabin"
+            type="button"
+            aria-label="Next cabin"
+            title="Next cabin"
+          >
+            →
+          </button>
+        </div>
+      </div>
     </section>
+    <div id="cabinTip" role="status" aria-live="polite" hidden></div>
     <aside>
       <button id="reset" title="Reset view" aria-label="Reset view">
         <svg
